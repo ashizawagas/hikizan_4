@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ひきざん４</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf, #74b9ff, #fd79a8);
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: calc(100vh - 30px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: rotate(0deg) translate(-50%, -50%); }
+            100% { transform: rotate(360deg) translate(-50%, -50%); }
+        }
+
+        h1 {
+            color: #e17055;
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .score {
+            background: #55a3ff;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: inline-block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .problem-text {
+            background: #a8e6cf;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            line-height: 1.5;
+            border: 3px solid #81c784;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            min-height: 0;
+        }
+
+        /* 左エリア - どんぐりゾーン */
+        .left-section {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .left-section h3 {
+            margin: 0 0 10px 0;
+            color: #2d3436;
+            font-size: 1.3em;
+        }
+
+        /* 真ん中エリア - 式とボタン */
+        .center-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        /* 右エリア - かんがえかた */
+        .right-section {
+            flex: 1;
+            background: #e8f5ff;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .person-section {
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .person-section h4 {
+            margin: 0 0 10px 0;
+            color: #2d3436;
+            font-size: 1.1em;
+        }
+
+        .acorn-container {
+            min-height: 70px;
+            padding: 12px;
+            background: rgba(255,255,255,0.9);
+            border: 2px dashed #74b9ff;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            justify-items: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .acorn {
+            width: 28px;
+            height: 28px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: move;
+            user-select: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .acorn:hover {
+            transform: scale(1.1);
+        }
+
+        .acorn.used {
+            opacity: 0.3;
+            text-decoration: line-through;
+        }
+
+        .acorn.remaining {
+            background-color: #a8e6cf;
+            border: 2px solid #81c784;
+            border-radius: 50%;
+        }
+
+        .formula-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #74b9ff;
+            position: relative;
+            min-height: 180px;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .formula-section h3 {
+            margin: 0 0 15px 0;
+            color: #2d3436;
+            font-size: 1.3em;
+        }
+
+        .formula-inputs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .formula-number {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* さくらんぼ方式のスタイル */
+        .cherry-display {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+
+        .cherry-display.show {
+            opacity: 1;
+        }
+
+        .cherry-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.1em;
+        }
+
+        .cherry-line {
+            width: 2px;
+            height: 40px;
+            background: #2d3436;
+            margin: 5px 0;
+            position: relative;
+            animation: cherryLineGrow 1s ease-out 0.3s both;
+        }
+
+        .cherry-branches {
+            display: flex;
+            gap: 25px;
+            position: relative;
+        }
+
+        .cherry-branches::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background: #2d3436;
+            animation: cherryBranchGrow 0.8s ease-out 1s both;
+        }
+
+        .cherry-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cherry-branch-line {
+            width: 2px;
+            height: 25px;
+            background: #2d3436;
+            margin-bottom: 5px;
+            animation: cherryBranchLineGrow 0.6s ease-out both;
+        }
+
+        .cherry-branch:nth-child(1) .cherry-branch-line {
+            animation-delay: 1.5s;
+        }
+
+        .cherry-branch:nth-child(2) .cherry-branch-line {
+            animation-delay: 1.7s;
+        }
+
+        .cherry-value {
+            background: #74b9ff;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 50%;
+            font-weight: bold;
+            border: 2px solid #0984e3;
+            min-width: 30px;
+            text-align: center;
+            animation: cherryPop 0.8s ease forwards;
+            opacity: 0;
+            position: relative;
+        }
+
+        .cherry-value.first {
+            background: #ff7675;
+            border-color: #d63031;
+            animation-delay: 2s;
+        }
+
+        .cherry-value.second {
+            background: #00b894;
+            border-color: #00a085;
+            animation-delay: 2.2s;
+        }
+
+        /* 斜線アニメーション */
+        .cherry-value.crossed {
+            position: relative;
+        }
+
+        .cherry-value.crossed::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 3px;
+            background: #d63031;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            animation: strikethrough 0.8s ease-out forwards;
+            z-index: 1;
+        }
+
+        .remaining-value {
+            background: #a8e6cf;
+            color: #2d3436;
+            padding: 8px 12px;
+            border-radius: 50%;
+            font-weight: bold;
+            border: 2px solid #81c784;
+            min-width: 30px;
+            text-align: center;
+            position: absolute;
+            top: 115%;
+            left: 25%;
+            transform: translateX(-50%);
+            margin-top: 5px;
+            opacity: 0;
+            animation: remainingPop 0.8s ease forwards 1s;
+        }
+
+        @keyframes cherryLineGrow {
+            0% { height: 0; }
+            100% { height: 40px; }
+        }
+
+        @keyframes cherryBranchGrow {
+            0% { width: 0; }
+            100% { width: 50px; }
+        }
+
+        @keyframes cherryBranchLineGrow {
+            0% { height: 0; }
+            100% { height: 25px; }
+        }
+
+        @keyframes cherryPop {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.3) translateY(-15px); 
+            }
+            50% { 
+                transform: scale(1.3) translateY(-8px); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+
+        @keyframes strikethrough {
+            0% { width: 0; }
+            100% { width: 120%; }
+        }
+
+        @keyframes remainingPop {
+            0% { 
+                opacity: 0; 
+                transform: translateX(-50%) scale(0.3); 
+            }
+            50% { 
+                transform: translateX(-50%) scale(1.3); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(-50%) scale(1); 
+            }
+        }
+
+        /* ③のステップで表示される結果 */
+        .step3-result-display, .step4-result-display {
+            margin-top: 15px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .step3-result-display.show, .step4-result-display.show {
+            opacity: 1;
+        }
+
+        .step3-ten-block {
+            background: #ff7675;
+            color: white;
+            border: 2px solid #d63031;
+            border-radius: 5px;
+            padding: 8px 12px;
+            margin: 0 5px;
+            display: inline-block;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .step3-ten-block.crossed::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 3px;
+            background: #d63031;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            animation: strikethrough 0.8s ease-out forwards;
+            z-index: 1;
+        }
+
+        .step3-result-number {
+            background: #a8e6cf;
+            color: #2d3436;
+            border: 2px solid #81c784;
+            border-radius: 5px;
+            padding: 8px 12px;
+            margin: 0 5px;
+            display: inline-block;
+            font-weight: bold;
+            opacity: 0;
+            animation: resultPop 0.8s ease forwards 1s;
+        }
+
+        /* ④のステップでしきウインドーの楕円アニメーション */
+        .formula-oval-highlight {
+            position: absolute;
+            border: 3px solid #00b894;
+            border-radius: 50%;
+            background: rgba(0, 184, 148, 0.1);
+            opacity: 0;
+            z-index: 15;
+            pointer-events: none;
+            transform-origin: center center !important;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        opacity 0.8s ease-out, 
+                        box-shadow 0.8s ease-out;
+        }
+
+        .formula-result-block {
+            position: absolute;
+            opacity: 0;
+            animation: resultPop 0.8s ease forwards;
+        }
+
+        .formula-overlay-block {
+            position: absolute;
+            opacity: 0;
+            animation: resultPop 0.5s ease forwards;
+        }
+
+        @keyframes resultPop {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.3); 
+            }
+            50% { 
+                transform: scale(1.3); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+        }
+
+        @keyframes ovalHighlight {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+                box-shadow: 0 0 20px rgba(0, 184, 148, 0.5);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+                box-shadow: 0 0 10px rgba(0, 184, 148, 0.3);
+            }
+        }
+
+        /* 式の被減数を強調表示するスタイル */
+        .formula-first-highlight {
+            background: #74b9ff;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 50%;
+            border: 2px solid #0984e3;
+            animation: formulaHighlight 2s ease-in-out;
+        }
+
+        .formula-second-highlight {
+            background: #ff7675;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 50%;
+            border: 2px solid #d63031;
+            animation: formulaHighlight 2s ease-in-out;
+        }
+
+        @keyframes formulaHighlight {
+            0%, 100% { transform: scale(1); }
+            30%, 70% { 
+                transform: scale(1.2); 
+                box-shadow: 0 0 15px rgba(116, 185, 255, 0.6); 
+            }
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+            max-width: 350px;
+            margin-top: 100px;
+        }
+
+        button {
+            font-size: 1.2em;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .check-btn {
+            background: #00b894;
+            color: white;
+        }
+
+        .check-btn:hover {
+            background: #00a085;
+            transform: translateY(-2px);
+        }
+
+        .next-btn {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+
+        .next-btn:hover {
+            background: #e17055;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .calculation-steps {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #00b894;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .calculation-steps h3 {
+            margin: 0 0 15px 0;
+            color: #2d3436;
+            font-size: 1.2em;
+        }
+
+        .step {
+            margin: 12px 0;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #74b9ff;
+            display: none;
+            font-size: 1.1em;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input {
+            font-size: 1.2em;
+            padding: 8px;
+            border: 2px solid #74b9ff;
+            border-radius: 8px;
+            width: 50px;
+            text-align: center;
+            margin: 3px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0984e3;
+            box-shadow: 0 0 8px rgba(116, 185, 255, 0.5);
+        }
+
+        /* spinnerを非表示 */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .ten-block {
+            background: #ff7675;
+            color: white;
+            border: 2px solid #d63031;
+            border-radius: 5px;
+            padding: 3px 8px;
+            margin: 0 3px;
+            display: inline-block;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .ten-block.crossed::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 3px;
+            background: #d63031;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            animation: strikethrough 0.8s ease-out forwards;
+            z-index: 1;
+        }
+
+        .ten-digit {
+            display: inline-block;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* メッセージ表示のスタイル */
+        .message {
+            font-size: 1.4em;
+            margin: 20px 0 0 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .message.show {
+            display: block;
+            animation: messageSlide 0.5s ease-in-out;
+        }
+
+        .message.error {
+            background: #ffeaa7;
+            color: #e17055;
+            border: 2px solid #e17055;
+        }
+
+        .message.success {
+            background: #d1f2eb;
+            color: #00b894;
+            border: 2px solid #00b894;
+        }
+
+        @keyframes messageSlide {
+            from { 
+                opacity: 0; 
+                transform: translateY(-20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        .result {
+            font-size: 1.3em;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .clear {
+            background: #e8f5e8;
+            color: #27ae60;
+            border: 3px solid #27ae60;
+            font-size: 1.8em;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .restart-btn {
+            background: #6c5ce7;
+            color: white;
+        }
+
+        .restart-btn:hover {
+            background: #5f3dc4;
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* モバイル対応のメディアクエリ */
+        @media (max-width: 1200px) {
+            .main-layout {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .container {
+                max-width: 800px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .formula-inputs {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            input {
+                font-size: 1.1em;
+                width: 45px;
+            }
+            
+            .step {
+                font-size: 1em;
+            }
+
+            .cherry-display {
+                position: relative;
+                top: 20px;
+                left: 0;
+                transform: none;
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌰 ひきざん４ 🌰</h1>
+        
+        <div class="score">
+            せいかい: <span id="correct-count">0</span>/3
+        </div>
+
+        <div class="problem-text">
+            <div id="problem-text"></div>
+        </div>
+
+        <div id="problem-area">
+            <div class="main-layout">
+                <!-- 左エリア - どんぐりゾーン -->
+                <div class="left-section">
+                    <h3>🌰 どんぐり 🌰</h3>
+                    
+                    <div class="person-section">
+                        <h4><strong id="situation-label">はじめ</strong></h4>
+                        <div class="acorn-container" id="acorns-initial"></div>
+                    </div>
+                    
+                    <div class="person-section">
+                        <h4><strong id="usage-label">つかった どんぐり</strong></h4>
+                        <div class="acorn-container" id="acorns-used"></div>
+                    </div>
+
+                    <div class="person-section">
+                        <h4><strong id="remaining-label">のこった どんぐり</strong></h4>
+                        <div class="acorn-container" id="acorns-remaining"></div>
+                    </div>
+                </div>
+
+                <!-- 真ん中エリア - 式とボタン -->
+                <div class="center-section">
+                    <div class="formula-section">
+                        <h3>しき</h3>
+                        <div class="formula-inputs">
+                            <span class="formula-number" id="formula-first-container">
+                                <input type="number" id="formula-first" min="11" max="18">
+                                <!-- さくらんぼ方式の表示（被減数用） -->
+                                <div id="cherry-display-first" class="cherry-display">
+                                    <div class="cherry-container">
+                                        <div class="cherry-line"></div>
+                                        <div class="cherry-branches">
+                                            <div class="cherry-branch">
+                                                <div class="cherry-branch-line"></div>
+                                                <div class="cherry-value first" id="cherry-split1-first">１０</div>
+                                                <div class="remaining-value" id="remaining-from-ten-first"></div>
+                                            </div>
+                                            <div class="cherry-branch">
+                                                <div class="cherry-branch-line"></div>
+                                                <div class="cherry-value second" id="cherry-split2-first"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </span>
+                            <span>－</span>
+                            <span class="formula-number" id="formula-second-container">
+                                <input type="number" id="formula-second" min="2" max="9">
+                                <!-- さくらんぼ方式の表示（減数用） -->
+                                <div id="cherry-display-second" class="cherry-display">
+                                    <div class="cherry-container">
+                                        <div class="cherry-line"></div>
+                                        <div class="cherry-branches">
+                                            <div class="cherry-branch">
+                                                <div class="cherry-branch-line"></div>
+                                                <div class="cherry-value first" id="cherry-split1-second"></div>
+                                            </div>
+                                            <div class="cherry-branch">
+                                                <div class="cherry-branch-line"></div>
+                                                <div class="cherry-value second" id="cherry-split2-second"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </span>
+                            <span>＝</span>
+                            <span>？</span>
+                        </div>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="check-btn" onclick="checkStep()">せいかいを かくにん</button>
+                        <button class="next-btn hidden" id="next-btn" onclick="nextProblem()">つぎのもんだい</button>
+                        
+                        <!-- メッセージ表示エリア -->
+                        <div id="message" class="message"></div>
+                    </div>
+                </div>
+
+                <!-- 右エリア - かんがえかた -->
+                <div class="right-section">
+                    <div class="calculation-steps">
+                        <h3>かんがえかた</h3>
+                        <div class="step" id="step1">
+                            <strong>①</strong> <span id="ones-digit"></span>から<span id="subtrahend1"></span>は ひけない。
+                        </div>
+                        <div class="step" id="step2">
+                            <strong>②</strong> <input type="number" id="step2-input" min="2" max="18">を<input type="number" id="step2-diamond" min="1" max="18">と<input type="number" id="step2-circle" min="1" max="18">にわける。
+                        </div>
+                        <div class="step" id="step3">
+                            <strong>③</strong> <span id="step3-text-template"></span>
+                        </div>
+                        <div class="step" id="step4">
+                            <strong>④</strong> <span id="step4-text-template"></span>
+                        </div>
+                        <div class="step" id="step5">
+                            <strong>⑤</strong> <span id="final-minuend"></span>－<span id="final-subtrahend"></span>＝<input type="number" id="step5-input" min="2" max="9">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="clear-area" class="hidden">
+            <div class="result clear">
+                🎉 おめでとう！ 🎉<br>
+                ぜんぶせいかいです！
+            </div>
+            <button class="restart-btn" onclick="restartGame()">もういちど</button>
+        </div>
+    </div>
+
+    <script>
+        let currentProblem = {};
+        let correctCount = 0;
+        let totalProblems = 3;
+        let currentStep = 0;
+        let stepValues = {};
+        let isProcessing = false;
+        let cherryDisplayShown = false;
+        let solutionMethod = 'A'; // A: 被減数を分ける, B: 減数を分ける
+
+        // メッセージ表示機能
+        function showMessage(text, type) {
+            const messageElement = document.getElementById('message');
+            messageElement.textContent = text;
+            messageElement.className = `message ${type} show`;
+            
+            setTimeout(() => {
+                messageElement.classList.remove('show');
+            }, 3000);
+        }
+
+        function hideMessage() {
+            const messageElement = document.getElementById('message');
+            messageElement.classList.remove('show');
+        }
+
+        // さくらんぼ方式の表示を更新
+        function updateCherryDisplay(method, values) {
+            if (method === 'A') {
+                // 被減数を分ける方法
+                document.getElementById('cherry-split1-first').textContent = '１０';
+                document.getElementById('cherry-split2-first').textContent = values.onesDigit;
+                
+                // 方法Aでは緑のブロック（▲）を非表示
+                const remainingElement = document.getElementById('remaining-from-ten-first');
+                if (remainingElement) {
+                    remainingElement.style.display = 'none';
+                }
+                
+                const cherryDisplayFirst = document.getElementById('cherry-display-first');
+                cherryDisplayFirst.classList.add('show');
+                
+                const cherryDisplaySecond = document.getElementById('cherry-display-second');
+                cherryDisplaySecond.classList.remove('show');
+            } else {
+                // 減数を分ける方法
+                document.getElementById('cherry-split1-second').textContent = values.onesDigit;
+                document.getElementById('cherry-split2-second').textContent = values.subtrahendRemaining;
+                
+                const cherryDisplaySecond = document.getElementById('cherry-display-second');
+                cherryDisplaySecond.classList.add('show');
+                
+                const cherryDisplayFirst = document.getElementById('cherry-display-first');
+                cherryDisplayFirst.classList.remove('show');
+            }
+            cherryDisplayShown = true;
+        }
+
+        // 式の強調表示
+        function highlightFormula(target) {
+            if (target === 'first') {
+                const formulaFirst = document.getElementById('formula-first');
+                formulaFirst.classList.add('formula-first-highlight');
+                
+                setTimeout(() => {
+                    formulaFirst.classList.remove('formula-first-highlight');
+                }, 2500);
+            } else {
+                const formulaSecond = document.getElementById('formula-second');
+                formulaSecond.classList.add('formula-second-highlight');
+                
+                setTimeout(() => {
+                    formulaSecond.classList.remove('formula-second-highlight');
+                }, 2500);
+            }
+        }
+
+        function hideCherryDisplay() {
+            const cherryDisplayFirst = document.getElementById('cherry-display-first');
+            const cherryDisplaySecond = document.getElementById('cherry-display-second');
+            cherryDisplayFirst.classList.remove('show');
+            cherryDisplaySecond.classList.remove('show');
+            
+            // さくらんぼの状態をリセット
+            const cherry10First = document.getElementById('cherry-split1-first');
+            const cherryLeftSecond = document.getElementById('cherry-split1-second');
+            if (cherry10First) {
+                cherry10First.classList.remove('crossed');
+            }
+            if (cherryLeftSecond) {
+                cherryLeftSecond.style.opacity = '';
+                cherryLeftSecond.style.textDecoration = '';
+                cherryLeftSecond.style.backgroundColor = '';
+                cherryLeftSecond.style.color = '';
+                cherryLeftSecond.style.border = '';
+                cherryLeftSecond.style.transition = '';
+            }
+            
+            cherryDisplayShown = false;
+        }
+
+        // 問題を生成する関数
+        function generateProblem() {
+            hideMessage();
+            hideCherryDisplay();
+            
+            let minuend, subtrahend, difference;
+            let attempts = 0;
+            const maxAttempts = 50;
+            
+            do {
+                minuend = Math.floor(Math.random() * 8) + 11; // 11-18
+                subtrahend = Math.floor(Math.random() * 8) + 2; // 2-9
+                difference = minuend - subtrahend;
+                attempts++;
+                
+                const onesDigit = minuend % 10;
+                
+                // 条件：
+                // 1. 差が2-9の範囲
+                // 2. 繰り下がりが必要（1の位の数字 < 減数）
+                if (difference >= 2 && difference <= 9 && onesDigit < subtrahend) {
+                    break;
+                }
+                
+            } while (attempts < maxAttempts);
+            
+            if (attempts >= maxAttempts) {
+                minuend = 15;
+                subtrahend = 7;
+                difference = 8;
+            }
+
+            currentProblem = { minuend, subtrahend, difference };
+            currentStep = 0;
+            isProcessing = false;
+            cherryDisplayShown = false;
+            solutionMethod = 'A'; // デフォルトはA
+            
+            const onesDigit = minuend % 10;
+            const tensDigit = Math.floor(minuend / 10);
+            
+            stepValues = {
+                onesDigit: onesDigit,
+                tensDigit: tensDigit,
+                remaining: 10 - subtrahend,
+                subtrahendRemaining: subtrahend - onesDigit,
+                finalAnswer: difference
+            };
+            
+            document.getElementById('problem-text').innerHTML = `
+                どんぐりを つかって、こうさくを します。<br>
+                <strong>${minuend}</strong>こ あります。<strong>${subtrahend}</strong>こ つかいました。<br>
+                どんぐりは なんこ のこって いますか？
+            `;
+
+            // どんぐりを表示
+            createAcorns('acorns-initial', minuend);
+            createAcorns('acorns-used', 0);
+            createAcorns('acorns-remaining', 0);
+            
+            resetSteps();
+            showStep(0);
+            
+            setTimeout(() => {
+                document.getElementById('formula-first').focus();
+            }, 100);
+        }
+
+        // ステップ表示を初期化
+        function resetSteps() {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            document.getElementById('ones-digit').textContent = stepValues.onesDigit;
+            document.getElementById('subtrahend1').textContent = currentProblem.subtrahend;
+            document.getElementById('final-minuend').textContent = currentProblem.minuend;
+            document.getElementById('final-subtrahend').textContent = currentProblem.subtrahend;
+            
+            // 入力フィールドをクリア
+            document.getElementById('step2-input').value = '';
+            document.getElementById('step2-diamond').value = '';
+            document.getElementById('step2-circle').value = '';
+            document.getElementById('step5-input').value = '';
+            
+            // 動的に作成される入力フィールドをクリア
+            const dynamicInputs = ['step3-input1', 'step3-input2', 'step4-input1', 'step4-input2', 'step4-input3'];
+            dynamicInputs.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) input.value = '';
+            });
+        }
+
+        function showStep(stepNum) {
+            currentStep = stepNum;
+            if (stepNum === 0) {
+                document.querySelectorAll('.step').forEach(step => {
+                    step.classList.remove('active');
+                });
+            } else {
+                document.getElementById(`step${stepNum}`).classList.add('active');
+            }
+        }
+
+        function focusNextInput(delay = 300) {
+            setTimeout(() => {
+                let nextInput = null;
+                
+                if (currentStep === 2) {
+                    nextInput = document.getElementById('step2-input');
+                } else if (currentStep === 3) {
+                    nextInput = document.getElementById('step3-input1');
+                } else if (currentStep === 4) {
+                    nextInput = document.getElementById('step4-input1');
+                } else if (currentStep === 5) {
+                    nextInput = document.getElementById('step5-input');
+                }
+                
+                if (nextInput) {
+                    nextInput.focus();
+                    nextInput.select();
+                }
+            }, delay);
+        }
+
+        // どんぐりを作成する関数
+        function createAcorns(containerId, count) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            for (let i = 0; i < count; i++) {
+                const acorn = document.createElement('div');
+                acorn.className = 'acorn';
+                acorn.innerHTML = '🌰';
+                acorn.dataset.containerId = containerId;
+                acorn.dataset.index = i;
+                
+                container.appendChild(acorn);
+            }
+        }
+
+        // ステップをチェックする関数
+        function checkStep() {
+            if (isProcessing) {
+                return;
+            }
+
+            if (currentStep === 0) {
+                // 式のチェック
+                let formulaFirst = parseInt(document.getElementById('formula-first').value) || 0;
+                let formulaSecond = parseInt(document.getElementById('formula-second').value) || 0;
+                
+                if (formulaFirst === currentProblem.minuend && formulaSecond === currentProblem.subtrahend) {
+                    hideMessage();
+                    showStep(1);
+                    setTimeout(() => showStep(2), 1000);
+                    focusNextInput(1200);
+                } else {
+                    showMessage('もういちど、よくかんがえてみましょう', 'error');
+                    setTimeout(() => {
+                        document.getElementById('formula-first').focus();
+                    }, 100);
+                }
+                return;
+            } 
+            
+            if (currentStep === 2) {
+                // ②のチェック - □を◆と◇に分ける
+                let inputValue = parseInt(document.getElementById('step2-input').value) || 0;
+                let diamond = parseInt(document.getElementById('step2-diamond').value) || 0;
+                let circle = parseInt(document.getElementById('step2-circle').value) || 0;
+                
+                // 入力値の合計が正しいかチェック
+                if (diamond + circle !== inputValue) {
+                    showMessage('◆と◇のあわせたかずが ちがいます', 'error');
+                    return;
+                }
+                
+                // 方法Aのチェック（被減数を分ける）
+                if (inputValue === currentProblem.minuend && (diamond === 10 || circle === 10)) {
+                    solutionMethod = 'A';
+                    hideMessage();
+                    isProcessing = true;
+                    
+                    highlightFormula('first');
+                    updateCherryDisplay('A', stepValues);
+                    updateStepTexts('A');
+                    addDynamicEnterKeyListeners();
+                    
+                    setTimeout(() => {
+                        showStep(3);
+                        isProcessing = false;
+                        focusNextInput(300);
+                    }, 3000);
+                    return;
+                }
+                
+                // 方法Bのチェック（減数を分ける）
+                if (inputValue === currentProblem.subtrahend && 
+                    (diamond === stepValues.onesDigit || circle === stepValues.onesDigit)) {
+                    solutionMethod = 'B';
+                    stepValues.subtrahendRemaining = inputValue - stepValues.onesDigit;
+                    hideMessage();
+                    isProcessing = true;
+                    
+                    highlightFormula('second');
+                    updateCherryDisplay('B', stepValues);
+                    updateStepTexts('B');
+                    addDynamicEnterKeyListeners();
+                    
+                    setTimeout(() => {
+                        showStep(3);
+                        isProcessing = false;
+                        focusNextInput(300);
+                    }, 3000);
+                    return;
+                }
+                
+                showMessage('もういちど、よくかんがえてみましょう', 'error');
+                setTimeout(() => {
+                    document.getElementById('step2-input').focus();
+                }, 100);
+                return;
+            }
+            
+            if (currentStep === 3) {
+                // ③のチェック
+                let input1 = parseInt(document.getElementById('step3-input1').value) || 0;
+                let input2 = parseInt(document.getElementById('step3-input2').value) || 0;
+                
+                if (solutionMethod === 'A') {
+                    // 方法A: 10から減数を引く
+                    if (input1 === currentProblem.subtrahend && input2 === stepValues.remaining) {
+                        hideMessage();
+                        isProcessing = true;
+                        showFormulaAnimation('A');
+                        setTimeout(() => {
+                            showStep(4);
+                            isProcessing = false;
+                            focusNextInput(300);
+                        }, 2000);
+                    } else {
+                        showMessage('もういちど、よくかんがえてみましょう', 'error');
+                        setTimeout(() => {
+                            document.getElementById('step3-input1').focus();
+                        }, 100);
+                    }
+                } else {
+                    // 方法B: 被減数から被減数の1の位を引く
+                    if (input1 === currentProblem.minuend && input2 === stepValues.onesDigit) {
+                        hideMessage();
+                        isProcessing = true;
+                        showFormulaAnimation('B');
+                        setTimeout(() => {
+                            showStep(4);
+                            isProcessing = false;
+                            focusNextInput(300);
+                        }, 2000);
+                    } else {
+                        showMessage('もういちど、よくかんがえてみましょう', 'error');
+                        setTimeout(() => {
+                            document.getElementById('step3-input1').focus();
+                        }, 100);
+                    }
+                }
+                return;
+            }
+            
+            if (currentStep === 4) {
+                // ④のチェック
+                let input1 = parseInt(document.getElementById('step4-input1').value) || 0;
+                let input2 = parseInt(document.getElementById('step4-input2').value) || 0;
+                
+                if (solutionMethod === 'A') {
+                    let input3 = parseInt(document.getElementById('step4-input3').value) || 0;
+                    // 方法A: 残りを合わせる
+                    if ((input1 === stepValues.remaining && input2 === stepValues.onesDigit) ||
+                        (input1 === stepValues.onesDigit && input2 === stepValues.remaining)) {
+                        if (input3 === currentProblem.difference) {
+                            hideMessage();
+                            showOvalAnimation('A');
+                            setTimeout(() => {
+                                showStep(5);
+                                focusNextInput(300);
+                            }, 2000);
+                        } else {
+                            showMessage('もういちど、よくかんがえてみましょう', 'error');
+                            setTimeout(() => {
+                                document.getElementById('step4-input3').focus();
+                            }, 100);
+                        }
+                    } else {
+                        showMessage('もういちど、よくかんがえてみましょう', 'error');
+                        setTimeout(() => {
+                            document.getElementById('step4-input1').focus();
+                        }, 100);
+                    }
+                } else {
+                    // 方法B: 10から残りを引く（楕円アニメーションなし）
+                    if (input1 === stepValues.subtrahendRemaining && input2 === currentProblem.difference) {
+                        hideMessage();
+                        setTimeout(() => {
+                            showStep(5);
+                            focusNextInput(300);
+                        }, 1000);
+                    } else {
+                        showMessage('もういちど、よくかんがえてみましょう', 'error');
+                        setTimeout(() => {
+                            document.getElementById('step4-input1').focus();
+                        }, 100);
+                    }
+                }
+                return;
+            }
+            
+            if (currentStep === 5) {
+                // ⑤のチェック（最終答え）
+                let finalAnswer = parseInt(document.getElementById('step5-input').value) || 0;
+                
+                if (finalAnswer === currentProblem.difference) {
+                    showMessage('せいかいです。すごい！', 'success');
+                    correctCount++;
+                    document.getElementById('correct-count').textContent = correctCount;
+                    
+                    // 最終のどんぐり表示
+                    animateFinalResult();
+                    
+                    setTimeout(() => {
+                        if (correctCount >= totalProblems) {
+                            document.getElementById('problem-area').classList.add('hidden');
+                            document.getElementById('clear-area').classList.remove('hidden');
+                        } else {
+                            document.getElementById('next-btn').classList.remove('hidden');
+                            document.getElementById('next-btn').focus();
+                        }
+                    }, 2000);
+                } else {
+                    showMessage('もういちど、よくかんがえてみましょう', 'error');
+                    setTimeout(() => {
+                        document.getElementById('step5-input').focus();
+                    }, 100);
+                }
+                return;
+            }
+        }
+
+        // ステップテキストを更新
+        function updateStepTexts(method) {
+            if (method === 'A') {
+                document.getElementById('step3-text-template').innerHTML = 
+                    `１０から<input type="number" id="step3-input1" min="2" max="9">をひくと<input type="number" id="step3-input2" min="1" max="8">`;
+                document.getElementById('step4-text-template').innerHTML = 
+                    `<input type="number" id="step4-input1" min="1" max="8">と<input type="number" id="step4-input2" min="1" max="8">をあわせて<input type="number" id="step4-input3" min="2" max="9">`;
+            } else {
+                document.getElementById('step3-text-template').innerHTML = 
+                    `<input type="number" id="step3-input1" min="11" max="18">から<input type="number" id="step3-input2" min="1" max="8">をひくと１０`;
+                document.getElementById('step4-text-template').innerHTML = 
+                    `１０から<input type="number" id="step4-input1" min="1" max="8">をひいて<input type="number" id="step4-input2" min="2" max="9">`;
+            }
+        }
+
+        // 式ウィンドウでのアニメーション
+        function showFormulaAnimation(method) {
+            if (method === 'A') {
+                // 方法A: さくらんぼの10に斜線、10の真下に残りを表示
+                const cherry10 = document.getElementById('cherry-split1-first');
+                const formulaContainer = document.getElementById('formula-first-container');
+                
+                // 10に斜線を追加
+                cherry10.classList.add('crossed');
+                
+                // さくらんぼが完全に描画されてから位置を取得
+                setTimeout(() => {
+                    const cherry10Rect = cherry10.getBoundingClientRect();
+                    const containerRect = formulaContainer.getBoundingClientRect();
+                    const relativeLeft = cherry10Rect.left - containerRect.left;
+                    const relativeTop = cherry10Rect.top - containerRect.top;
+                    
+                    const remainingBlock = document.createElement('div');
+                    remainingBlock.className = 'formula-result-block';
+                    remainingBlock.textContent = stepValues.remaining;
+                    remainingBlock.style.cssText = `
+                        position: absolute;
+                        top: ${relativeTop + cherry10Rect.height + 20}px;
+                        left: ${relativeLeft + cherry10Rect.width/2 - 15}px;
+                        background: #a8e6cf;
+                        color: #2d3436;
+                        border: 2px solid #81c784;
+                        border-radius: 50%;
+                        padding: 8px 12px;
+                        font-weight: bold;
+                        min-width: 30px;
+                        text-align: center;
+                        animation: resultPop 0.8s ease forwards;
+                    `;
+                    formulaContainer.appendChild(remainingBlock);
+                }, 100);
+                
+            } else {
+                // 方法B: 前項の数字に重ねて数字ブロックを表示してから斜線
+                const formulaFirst = document.getElementById('formula-first');
+                const formulaContainer = document.getElementById('formula-first-container');
+                const cherryLeft = document.getElementById('cherry-split1-second');
+                
+                // 前項の位置を取得
+                const firstRect = formulaFirst.getBoundingClientRect();
+                const containerRect = formulaContainer.getBoundingClientRect();
+                const relativeLeft = firstRect.left - containerRect.left;
+                const relativeTop = firstRect.top - containerRect.top;
+                
+                // 前項の数字に重ねて数字ブロックを表示
+                const overlayBlock = document.createElement('div');
+                overlayBlock.className = 'formula-overlay-block';
+                overlayBlock.textContent = currentProblem.minuend;
+                overlayBlock.style.cssText = `
+                    position: absolute;
+                    top: ${relativeTop}px;
+                    left: ${relativeLeft}px;
+                    width: ${firstRect.width}px;
+                    height: ${firstRect.height}px;
+                    background: #ff7675;
+                    color: white;
+                    border: 2px solid #d63031;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: bold;
+                    font-size: 1.2em;
+                    z-index: 10;
+                    animation: resultPop 0.5s ease forwards;
+                `;
+                formulaContainer.appendChild(overlayBlock);
+                
+                // 0.5秒後に斜線を追加
+                setTimeout(() => {
+                    const strikethrough = document.createElement('div');
+                    strikethrough.style.cssText = `
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        width: 120%;
+                        height: 3px;
+                        background: #d63031;
+                        transform: translate(-50%, -50%) rotate(-45deg);
+                        animation: strikethrough 0.8s ease-out forwards;
+                        z-index: 11;
+                    `;
+                    overlayBlock.appendChild(strikethrough);
+                }, 500);
+                
+                // 下に10のブロックを表示
+                const tenBlock = document.createElement('div');
+                tenBlock.className = 'formula-result-block';
+                tenBlock.innerHTML = '<span class="ten-digit">１</span><span class="ten-digit">０</span>';
+                tenBlock.style.cssText = `
+                    position: absolute;
+                    top: 70px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: #ff7675;
+                    color: white;
+                    border: 2px solid #d63031;
+                    border-radius: 5px;
+                    padding: 8px 12px;
+                    font-weight: bold;
+                    animation: resultPop 0.8s ease forwards;
+                    animation-delay: 0.8s;
+                `;
+                formulaContainer.appendChild(tenBlock);
+                
+                // さくらんぼの左ブロックを一度消してから70%薄くして再表示
+                cherryLeft.style.transition = 'opacity 0.3s ease';
+                cherryLeft.style.opacity = '0';
+                
+                setTimeout(() => {
+                    cherryLeft.style.opacity = '0.3';
+                    cherryLeft.style.backgroundColor = '#e0e0e0';
+                    cherryLeft.style.color = '#999';
+                    cherryLeft.style.border = '2px solid #ccc';
+                }, 300);
+            }
+        }
+
+        // ④のステップでの楕円アニメーション
+        function showOvalAnimation(method) {
+            const formulaSection = document.querySelector('.formula-section');
+            
+            // 既存の楕円を削除
+            const existingOvals = formulaSection.querySelectorAll('.formula-oval-highlight');
+            existingOvals.forEach(oval => oval.remove());
+            
+            if (method === 'A') {
+                // 方法A: 残りの数字と1の位の数字を楕円で囲む
+                const remainingBlock = formulaSection.querySelector('.formula-result-block');
+                const onesValue = document.getElementById('cherry-split2-first');
+                
+                if (remainingBlock && onesValue) {
+                    setTimeout(() => {
+                        const formulaRect = formulaSection.getBoundingClientRect();
+                        const remainingRect = remainingBlock.getBoundingClientRect();
+                        const onesRect = onesValue.getBoundingClientRect();
+                        
+                        const remainingCenterX = remainingRect.left - formulaRect.left + remainingRect.width / 2;
+                        const remainingCenterY = remainingRect.top - formulaRect.top + remainingRect.height / 2;
+                        const onesCenterX = onesRect.left - formulaRect.left + onesRect.width / 2;
+                        const onesCenterY = onesRect.top - formulaRect.top + onesRect.height / 2;
+                        
+                        const ovalCenterX = (remainingCenterX + onesCenterX) / 2;
+                        const ovalCenterY = (remainingCenterY + onesCenterY) / 2;
+                        
+                        const deltaX = onesCenterX - remainingCenterX;
+                        const deltaY = onesCenterY - remainingCenterY;
+                        const angleInRadians = Math.atan2(deltaY, deltaX);
+                        const angleInDegrees = angleInRadians * (180 / Math.PI);
+                        
+                        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                        const ovalWidth = Math.max(distance + 100, 140);
+                        const ovalHeight = 60;
+                        
+                        const oval = document.createElement('div');
+                        oval.className = 'formula-oval-highlight';
+                        oval.style.cssText = `
+                            position: absolute;
+                            left: ${ovalCenterX - ovalWidth / 2}px;
+                            top: ${ovalCenterY - ovalHeight / 2}px;
+                            width: ${ovalWidth}px;
+                            height: ${ovalHeight}px;
+                            border: 3px solid #00b894;
+                            border-radius: 50%;
+                            background: rgba(0, 184, 148, 0.1);
+                            transform: rotate(${angleInDegrees}deg) scale(0.3);
+                            opacity: 0;
+                            z-index: 15;
+                            pointer-events: none;
+                            transition: transform 0.8s ease, opacity 0.8s ease;
+                        `;
+                        
+                        formulaSection.style.position = 'relative';
+                        formulaSection.appendChild(oval);
+                        
+                        requestAnimationFrame(() => {
+                            setTimeout(() => {
+                                oval.style.transform = `rotate(${angleInDegrees}deg) scale(1)`;
+                                oval.style.opacity = '0.8';
+                                oval.style.boxShadow = '0 0 20px rgba(0, 184, 148, 0.5)';
+                            }, 50);
+                        });
+                    }, 500);
+                }
+            } else {
+                // 方法B: 10ブロックを楕円で囲む
+                const tenBlock = formulaSection.querySelector('.formula-result-block');
+                
+                if (tenBlock) {
+                    setTimeout(() => {
+                        const formulaRect = formulaSection.getBoundingClientRect();
+                        const tenRect = tenBlock.getBoundingClientRect();
+                        
+                        const tenCenterX = tenRect.left - formulaRect.left + tenRect.width / 2;
+                        const tenCenterY = tenRect.top - formulaRect.top + tenRect.height / 2;
+                        
+                        const oval = document.createElement('div');
+                        oval.className = 'formula-oval-highlight';
+                        oval.style.cssText = `
+                            position: absolute;
+                            left: ${tenCenterX - 70}px;
+                            top: ${tenCenterY - 30}px;
+                            width: 140px;
+                            height: 60px;
+                            border: 3px solid #00b894;
+                            border-radius: 50%;
+                            background: rgba(0, 184, 148, 0.1);
+                            transform: scale(0.3);
+                            opacity: 0;
+                            z-index: 15;
+                            pointer-events: none;
+                            transition: transform 0.8s ease, opacity 0.8s ease;
+                        `;
+                        
+                        formulaSection.style.position = 'relative';
+                        formulaSection.appendChild(oval);
+                        
+                        requestAnimationFrame(() => {
+                            setTimeout(() => {
+                                oval.style.transform = 'scale(1)';
+                                oval.style.opacity = '0.8';
+                                oval.style.boxShadow = '0 0 20px rgba(0, 184, 148, 0.5)';
+                            }, 50);
+                        });
+                    }, 500);
+                }
+            }
+        }
+        function animateFinalResult() {
+            const containerRemaining = document.getElementById('acorns-remaining');
+            
+            // 残ったどんぐりを表示
+            for (let i = 0; i < currentProblem.difference; i++) {
+                setTimeout(() => {
+                    const remainingAcorn = document.createElement('div');
+                    remainingAcorn.className = 'acorn remaining';
+                    remainingAcorn.innerHTML = '🌰';
+                    containerRemaining.appendChild(remainingAcorn);
+                }, i * 150);
+            }
+        }
+
+        function nextProblem() {
+            // 全てのアニメーション要素をクリア
+            const formulaSection = document.querySelector('.formula-section');
+            const existingOvals = formulaSection.querySelectorAll('.formula-oval-highlight');
+            existingOvals.forEach(oval => oval.remove());
+            
+            const existingResultBlocks = formulaSection.querySelectorAll('.formula-result-block');
+            existingResultBlocks.forEach(block => block.remove());
+            
+            const existingOverlayBlocks = formulaSection.querySelectorAll('.formula-overlay-block');
+            existingOverlayBlocks.forEach(block => block.remove());
+            
+            // 式ウィンドウの斜線をクリア
+            const formulaFirst = document.getElementById('formula-first');
+            const existingStrikes = formulaFirst.querySelectorAll('div');
+            existingStrikes.forEach(strike => strike.remove());
+            formulaFirst.style.position = '';
+            
+            document.getElementById('formula-first').value = '';
+            document.getElementById('formula-second').value = '';
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            generateProblem();
+        }
+
+        function restartGame() {
+            correctCount = 0;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('problem-area').classList.remove('hidden');
+            document.getElementById('clear-area').classList.add('hidden');
+            nextProblem();
+        }
+
+        // グローバルなEnterキーイベント
+        document.addEventListener('keypress', function(e) {
+            if (e.target.tagName === 'INPUT') {
+                return;
+            }
+            
+            if (e.key === 'Enter') {
+                if (!document.getElementById('next-btn').classList.contains('hidden')) {
+                    nextProblem();
+                } else if (!isProcessing) {
+                    checkStep();
+                }
+            }
+        });
+
+        // 各入力フィールドにEnterキーイベントを追加
+        function addEnterKeyListeners() {
+            const inputFields = [
+                'formula-first', 'formula-second',
+                'step2-input', 'step2-diamond', 'step2-circle', 'step5-input'
+            ];
+            
+            inputFields.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (!isProcessing) {
+                                checkStep();
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // 動的に作成される入力フィールドにEnterキーイベントを追加
+        function addDynamicEnterKeyListeners() {
+            const dynamicInputIds = ['step3-input1', 'step3-input2', 'step4-input1', 'step4-input2', 'step4-input3'];
+            dynamicInputIds.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (!isProcessing) {
+                                checkStep();
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // 初期化
+        generateProblem();
+        addEnterKeyListeners();
+    </script>
+</body>
+</html>
